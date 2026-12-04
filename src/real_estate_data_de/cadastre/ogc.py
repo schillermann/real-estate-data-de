@@ -9,7 +9,12 @@ from real_estate_data_de.address.address import Address
 from real_estate_data_de.address.address_point import AddressPoint
 from real_estate_data_de.address.geo_point import GeoPoint
 from real_estate_data_de.cadastre.land_value import UnknownLandValue
-from real_estate_data_de.cadastre.parcel import KnownParcel, Parcel, UnknownParcel
+from real_estate_data_de.cadastre.parcel import (
+    KnownParcel,
+    Parcel,
+    ParcelGroup,
+    UnknownParcel,
+)
 from real_estate_data_de.http.endpoint import HttpEndpoint
 from real_estate_data_de.http.wire_payload import WirePayload
 
@@ -39,7 +44,7 @@ class OgcSource:
         return {"bbox": point.bbox(0.00001), "limit": "5", "f": "json"}
 
     def parcel_from(self, payload: WirePayload) -> Parcel:
-        """Interpret a GeoJSON FeatureCollection payload into a Parcel."""
+        """Interpret a GeoJSON FeatureCollection payload into a Parcel or ParcelGroup."""
         raw_data = payload.json_data()
         if not isinstance(raw_data, dict):
             return UnknownParcel()
@@ -47,18 +52,33 @@ class OgcSource:
         raw_features = data.get("features")
         if not isinstance(raw_features, list) or not raw_features:
             return UnknownParcel()
-        first = cast(list[object], raw_features)[0]
-        if not isinstance(first, dict):
+        parcels: list[Parcel] = []
+        for feature in cast(list[object], raw_features):
+            if not isinstance(feature, dict):
+                continue
+            raw_props = cast(dict[str, object], feature).get("properties")
+            if not isinstance(raw_props, dict):
+                continue
+            props = cast(dict[str, object], raw_props)
+            raw_id = props.get(self._identifier_field)
+            raw_area = props.get(self._area_field)
+            if (
+                raw_id is None
+                or not str(raw_id).strip()
+                or isinstance(raw_area, bool)
+                or not isinstance(raw_area, (int, float, str))
+            ):
+                continue
+            try:
+                area = float(raw_area)
+            except ValueError:
+                continue
+            parcels.append(KnownParcel(str(raw_id).strip(), area, UnknownLandValue()))
+        if not parcels:
             return UnknownParcel()
-        raw_props = cast(dict[str, object], first).get("properties")
-        if not isinstance(raw_props, dict):
-            return UnknownParcel()
-        props = cast(dict[str, object], raw_props)
-        raw_id = props.get(self._identifier_field)
-        raw_area = props.get(self._area_field)
-        if raw_id is None or not isinstance(raw_area, (int, float, str)):
-            return UnknownParcel()
-        return KnownParcel(str(raw_id), float(raw_area), UnknownLandValue())
+        if len(parcels) == 1:
+            return parcels[0]
+        return ParcelGroup(tuple(parcels))
 
 
 @final

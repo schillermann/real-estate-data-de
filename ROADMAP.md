@@ -13,7 +13,7 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 | **Phase 0** | Repository-Fundament & Architektur-Leitplanken | `v0.0.1` | Abgeschlossen |
 | **Phase 1 (MVP)** | Hessen-Durchstich (ALKIS + BORIS) & Dekorator-Kern | `v0.1.0` | Abgeschlossen |
 | **Phase 2** | Multi-API-Vereinheitlichung (Auth, Fallback, Region, Cache) | `v0.2.0` | Abgeschlossen |
-| **Phase 3** | Flurkarten, weitere Bundesländer & kommerzieller Anbieter | `v0.3.0` | Geplant |
+| **Phase 3** | Flurkarten, weitere Bundesländer & kommerzieller Anbieter | `v0.3.0` | Abgeschlossen |
 | **Phase 4** | Produktions-Release & Integration in MaklerChat | `v1.0.0` | Geplant |
 
 ---
@@ -71,15 +71,15 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 
 **Ziel:** Bundesweite Abdeckung (Open Data + kommerzieller Fallback), Flurkarten-Ausschnitte und rechtssichere Quellenangaben.
 
-- [ ] **Flurkarten (`maps/`):** `ParcelMap`, `PngMap`, `EmptyMap`, `WmsParcelMap` (OGC WMS `GetMap`)
-- [ ] **Weitere Open-Data-Bundesländer** rein per `OgcSource`/`WfsSource`-Konfiguration (NRW, Berlin, Hamburg, Baden-Württemberg, Rheinland-Pfalz, Schleswig-Holstein, Sachsen)
-- [ ] **Erste kommerzielle bundesweite Quelle** (z. B. DEUKOS / onmaps / Sprengnetter — schließt u. a. Bayern)
-- [ ] **Praxis-Sonderfälle:**
+- [x] **Flurkarten (`maps/`):** `ParcelMap`, `PngMap`, `EmptyMap`, `WmsParcelMap` (OGC WMS `GetMap`) + Dekoratoren (`FallbackParcelMaps`, `RegionalParcelMaps`, `CachedParcelMaps`)
+- [x] **Weitere Open-Data-Bundesländer** rein per `OgcSource`/`WfsSource`/`WmsSource`-Konfiguration (NRW, Berlin, Hamburg, Baden-Württemberg, Rheinland-Pfalz, Schleswig-Holstein, Sachsen)
+- [x] **Erste kommerzielle bundesweite Quelle** (`CommercialCadastre` + `JsonSource` mit `onmaps_source` / `deukos_source` — schließt u. a. Bayern)
+- [x] **Praxis-Sonderfälle:**
   - `ParcelGroup` für mehrere Flurstücke an einer Adresse (z. B. Haus + Garage)
-  - Rechtssichere Lizenz-Attribution direkt am `Parcel` (z. B. *„© HVBG (dl-zero-de/2.0)“*)
-  - Portal-Deep-Link am `UnknownParcel` als letzter Ausweg
-- [ ] **Beobachtbarkeit:** `TimedCadastre`-Dekorator für Latenz- & Trefferquoten-Metriken
-- [ ] **Erweiterungs-Blueprint** für künftige Fachbereiche (`valuation/` für Marktwerte, `rent/` für Mietspiegel)
+  - Rechtssichere Lizenz-Attribution über `CitedCadastre` & `AttributedParcel` (z. B. *„© HVBG (dl-zero-de/2.0)“*)
+  - Portal-Deep-Link über `PortalFallbackParcel` & `RegionalPortalLink` als letzter Ausweg
+- [x] **Beobachtbarkeit:** `TimedCadastre`-Dekorator + `MemoryMetrics` für Latenz- & Trefferquoten-Metriken
+- [x] **Erweiterungs-Blueprint** für künftige Fachbereiche (`valuation/` für Marktwerte, `rent/` für Mietspiegel) im `README.md`
 
 ---
 

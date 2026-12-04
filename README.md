@@ -27,6 +27,16 @@ Wer in Deutschland offizielle Daten zu einem Grundstück braucht — etwa die **
 - **Schrittweise erweiterbar:** Gestartet wird mit einem voll funktionsfähigen **MVP für Hessen** (ALKIS-Flurstücke & BORIS-Bodenrichtwerte). Weitere Bundesländer, Flurkarten und künftige Datenarten (z. B. Marktwerte oder Mietspiegel) lassen sich später nahtlos ergänzen.
 - **Verlässliche Antworten statt Abstürze:** Wenn für eine Adresse keine Daten vorliegen, liefert die Schnittstelle eine klare „Unbekannt“-Antwort statt technischer Fehlermeldungen.
 
+## Erweiterungs-Blueprint für neue Fachbereiche (`valuation/`, `rent/`)
+
+Neue Datenarten (z. B. `valuation/` für Marktwerte oder `rent/` für Mietspiegel) docken als eigenständige Feature-Packages unter `src/real_estate_data_de/` an — ohne bestehende Verträge in `cadastre/` oder `maps/` anzufassen:
+
+1. **Protokolle definieren:** Ein kleines Ergebnis-Protokoll (max. 4 Methoden, z. B. `MarketValuation` / `RentIndex`) und ein Quellen-Protokoll (`Valuations.at(address)` / `RentIndices.at(address)`).
+2. **Null Object & Fake kolokalisieren:** `UnknownValuation` / `FakeValuations` direkt im Fach-Package — niemals `None` zurückgeben, niemals `unittest.mock` verwenden.
+3. **Konkrete Quellen injizieren:** Bestehendes `HttpEndpoint`, `RequestAuth` und `AddressPoint` per Konstruktor injizieren (code-freier `__init__`, max. 4 Attribute).
+4. **Dekoratoren stapeln:** `Cached*`, `Fallback*`, `Regional*`, `Active*` und `Timed*` dekorieren das neue Protokoll identisch zu `Cadastre` und `ParcelMaps`.
+5. **Architektur-Wächter prüfen:** `pytest && ruff check src tests && pyright` stellt sicher, dass alle Elegant-Objects-Regeln automatisch eingehalten werden.
+
 ## Nächste Schritte & Entwicklungsplan
 
 Den vollständigen Ausbauplan von der ersten Hessen-Version bis zur bundesweiten Produktionsreife finden Sie in der **[Roadmap (ROADMAP.md)](./ROADMAP.md)**.

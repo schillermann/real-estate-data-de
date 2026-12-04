@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol, final
 
 from real_estate_data_de.cadastre.land_value import LandValue, UnknownLandValue
@@ -123,3 +124,35 @@ class MergedParcel:
         if primary_value.known():
             return primary_value
         return self._secondary.land_value()
+
+
+@final
+class ParcelGroup:
+    """Composite decorator combining multiple parcels at one address (e.g. house + garage)."""
+
+    def __init__(self, parcels: Sequence[Parcel]) -> None:
+        self._parcels = parcels
+
+    def known(self) -> bool:
+        """Indicate that at least one parcel in the group is known."""
+        return any(parcel.known() for parcel in self._parcels)
+
+    def identifier(self) -> str:
+        """Return comma-separated identifiers of all known parcels."""
+        parts = [
+            parcel.identifier().strip()
+            for parcel in self._parcels
+            if parcel.known() and parcel.identifier().strip()
+        ]
+        return ", ".join(parts)
+
+    def area_sqm(self) -> float:
+        """Return combined official area in square meters across all known parcels."""
+        return round(sum(parcel.area_sqm() for parcel in self._parcels if parcel.known()), 2)
+
+    def land_value(self) -> LandValue:
+        """Return the first known land value within the group."""
+        for parcel in self._parcels:
+            if parcel.known() and parcel.land_value().known():
+                return parcel.land_value()
+        return UnknownLandValue()

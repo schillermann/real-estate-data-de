@@ -15,6 +15,10 @@ class WirePayload:
         self._status_code = status_code
         self._body = body
 
+    def __bytes__(self) -> bytes:
+        """Return raw response bytes."""
+        return self._body
+
     def ok(self) -> bool:
         """Return True for HTTP 2xx status codes."""
         return 200 <= self._status_code < 300
