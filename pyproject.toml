@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "real-estate-data-de"
-version = "0.1.0"
+version = "0.2.0"
 description = "Unified Pure-OOP interface for German federal state parcel and land value data"
 readme = "README.md"
 requires-python = ">=3.11"

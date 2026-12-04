@@ -12,7 +12,7 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | Repository-Fundament & Architektur-Leitplanken | `v0.0.1` | Abgeschlossen |
 | **Phase 1 (MVP)** | Hessen-Durchstich (ALKIS + BORIS) & Dekorator-Kern | `v0.1.0` | Abgeschlossen |
-| **Phase 2** | Multi-API-Vereinheitlichung (Auth, Fallback, Region, Cache) | `v0.2.0` | Geplant |
+| **Phase 2** | Multi-API-Vereinheitlichung (Auth, Fallback, Region, Cache) | `v0.2.0` | Abgeschlossen |
 | **Phase 3** | Flurkarten, weitere Bundesländer & kommerzieller Anbieter | `v0.3.0` | Geplant |
 | **Phase 4** | Produktions-Release & Integration in MaklerChat | `v1.0.0` | Geplant |
 
@@ -59,11 +59,11 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 
 **Ziel:** Beliebig viele kostenfreie und kommerzielle APIs deklarativ über Dekoratoren kombinieren — ohne `if/else`-Logik im Aufrufer.
 
-- [ ] Erweiterte Auth-Objekte: `ApiKeyAuth`, `BasicAuth`, `BearerAuth`
-- [ ] `RegionalCadastre`: Automatische Zuordnung nach Bundesland / Postleitzahl
-- [ ] `ActiveCadastre`: Aktivierung einer Quelle nur bei vorhandenen Zugangsdaten (sonst sauberer Durchfall auf die nächste Quelle)
-- [ ] `MergedCadastre`: Flexible Zusammenführung beliebiger Teil-Quellen
-- [ ] Vollständige isolierte Testabdeckung aller Dekoratoren mit `FakeCadastre`
+- [x] Erweiterte Auth-Objekte: `ApiKeyAuth`, `QueryKeyAuth`, `BasicAuth`, `BearerAuth`, `TokenAuth` (`AccessToken`/`StaticToken`), `CombinedAuth`
+- [x] `RegionalCadastre` + `Region`-Dekoratoren (`PostalPrefix`, `PostalRange`, `UnionRegion`): Automatische Zuordnung nach Bundesland / Postleitzahl
+- [x] `ActiveCadastre`: Aktivierung einer Quelle nur bei vorhandenen Zugangsdaten (`RequestAuth.ready()`, sonst sauberer Durchfall auf die nächste Quelle)
+- [x] `MergedCadastre` + `MergedParcel`: Flexible Zusammenführung beliebiger Teil-Quellen
+- [x] Vollständige isolierte Testabdeckung aller Dekoratoren mit `FakeCadastre`
 
 ---
 

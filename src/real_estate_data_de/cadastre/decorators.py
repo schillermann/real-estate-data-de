@@ -2,11 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol, final
 
 from real_estate_data_de.address.address import Address
+from real_estate_data_de.auth.request_auth import RequestAuth
 from real_estate_data_de.cadastre.cadastre import Cadastre, LandValues
-from real_estate_data_de.cadastre.parcel import Parcel, UnknownParcel, ValuedParcel
+from real_estate_data_de.cadastre.parcel import (
+    MergedParcel,
+    Parcel,
+    UnknownParcel,
+    ValuedParcel,
+)
+from real_estate_data_de.cadastre.region import Region
 
 
 class ParcelCache(Protocol):
@@ -86,3 +94,59 @@ class CachedCadastre:
         if parcel.known():
             self._cache.remember(key, parcel)
         return parcel
+
+
+@final
+class ActiveCadastre:
+    """Decorator activating a Cadastre only when its RequestAuth has credentials."""
+
+    def __init__(self, origin: Cadastre, auth: RequestAuth) -> None:
+        self._origin = origin
+        self._auth = auth
+
+    def at(self, address: Address) -> Parcel:
+        """Delegate to origin only when authentication is ready, else UnknownParcel."""
+        if not self._auth.ready():
+            return UnknownParcel()
+        return self._origin.at(address)
+
+
+@final
+class RegionalCadastre:
+    """Decorator routing address lookups to matching regional Cadastre sources."""
+
+    def __init__(self, routes: Sequence[tuple[Region, Cadastre]]) -> None:
+        self._routes = routes
+
+    def at(self, address: Address) -> Parcel:
+        """Query matching regional cadastres in order until a known parcel is found."""
+        for region, cadastre in self._routes:
+            if region.matches(address):
+                parcel = cadastre.at(address)
+                if parcel.known():
+                    return parcel
+        return UnknownParcel()
+
+
+@final
+class MergedCadastre:
+    """Decorator merging partial Parcel data from multiple Cadastre sources."""
+
+    def __init__(self, sources: Sequence[Cadastre]) -> None:
+        self._sources = sources
+
+    def at(self, address: Address) -> Parcel:
+        """Query sources in order and merge partial Parcel data via MergedParcel."""
+        merged: Parcel = UnknownParcel()
+        for source in self._sources:
+            candidate = source.at(address)
+            if not candidate.known():
+                continue
+            merged = MergedParcel(merged, candidate) if merged.known() else candidate
+            if (
+                merged.identifier().strip()
+                and merged.area_sqm() > 0.0
+                and merged.land_value().known()
+            ):
+                return merged
+        return merged

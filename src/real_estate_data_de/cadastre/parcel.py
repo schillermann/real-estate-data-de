@@ -89,3 +89,37 @@ class ValuedParcel:
     def land_value(self) -> LandValue:
         """Return decorated standard land value."""
         return self._land_value
+
+
+@final
+class MergedParcel:
+    """Decorator merging missing fields of a primary Parcel from a secondary Parcel."""
+
+    def __init__(self, primary: Parcel, secondary: Parcel) -> None:
+        self._primary = primary
+        self._secondary = secondary
+
+    def known(self) -> bool:
+        """Indicate that at least one wrapped parcel is known."""
+        return self._primary.known() or self._secondary.known()
+
+    def identifier(self) -> str:
+        """Return primary identifier when non-empty, otherwise secondary."""
+        primary_id = self._primary.identifier().strip()
+        if primary_id:
+            return primary_id
+        return self._secondary.identifier().strip()
+
+    def area_sqm(self) -> float:
+        """Return primary area when positive, otherwise secondary."""
+        primary_area = self._primary.area_sqm()
+        if primary_area > 0.0:
+            return primary_area
+        return self._secondary.area_sqm()
+
+    def land_value(self) -> LandValue:
+        """Return primary land value when known, otherwise secondary."""
+        primary_value = self._primary.land_value()
+        if primary_value.known():
+            return primary_value
+        return self._secondary.land_value()
