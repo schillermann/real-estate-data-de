@@ -66,11 +66,23 @@ from real_estate_data_de.cadastre.parcel import (
     UnknownParcel,
     ValuedParcel,
 )
+from real_estate_data_de.cadastre.postgres_cache import (
+    LayeredCache,
+    PostgresParcelCache,
+)
 from real_estate_data_de.cadastre.region import (
     PostalPrefix,
     PostalRange,
     Region,
     UnionRegion,
+)
+from real_estate_data_de.cadastre.sql_database import (
+    DbApiDatabase,
+    DbConnection,
+    DbHandle,
+    FakeSqlDatabase,
+    SqlDatabase,
+    SqlTable,
 )
 from real_estate_data_de.cadastre.states import (
     berlin_alkis,
@@ -108,11 +120,15 @@ __all__ = [
     "CitedSource",
     "Clock",
     "CommercialCadastre",
+    "DbApiDatabase",
+    "DbConnection",
+    "DbHandle",
     "EmptyPortalLink",
     "EnrichedCadastre",
     "FakeCadastre",
     "FakeClock",
     "FakeLandValues",
+    "FakeSqlDatabase",
     "FallbackCadastre",
     "FallbackCitedCadastre",
     "JsonPath",
@@ -121,6 +137,7 @@ __all__ = [
     "KnownParcel",
     "LandValue",
     "LandValues",
+    "LayeredCache",
     "MemoryCache",
     "MemoryMetrics",
     "MergedCadastre",
@@ -135,10 +152,13 @@ __all__ = [
     "PortalLink",
     "PostalPrefix",
     "PostalRange",
+    "PostgresParcelCache",
     "Region",
     "RegionalCadastre",
     "RegionalCitedCadastre",
     "RegionalPortalLink",
+    "SqlDatabase",
+    "SqlTable",
     "TemplatePortalLink",
     "TimedCadastre",
     "UnionRegion",

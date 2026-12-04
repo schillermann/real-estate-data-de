@@ -14,7 +14,7 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 | **Phase 1 (MVP)** | Hessen-Durchstich (ALKIS + BORIS) & Dekorator-Kern | `v0.1.0` | Abgeschlossen |
 | **Phase 2** | Multi-API-Vereinheitlichung (Auth, Fallback, Region, Cache) | `v0.2.0` | Abgeschlossen |
 | **Phase 3** | Flurkarten, weitere Bundesländer & kommerzieller Anbieter | `v0.3.0` | Abgeschlossen |
-| **Phase 4** | Produktions-Release & Integration in MaklerChat | `v1.0.0` | Geplant |
+| **Phase 4** | Produktions-Release & Integration in MaklerChat | `v1.0.0` | Abgeschlossen |
 
 ---
 
@@ -87,7 +87,7 @@ Diese Roadmap beschreibt den schrittweisen Ausbau von `real-estate-data-de` zu e
 
 **Ziel:** Versioniertes privates Release und nahtlose Integration in anbindende Anwendungen (z. B. MaklerChat) ohne GIS- oder Anbieter-Details im Zielsystem.
 
-- [ ] `CHANGELOG.md` (Keep a Changelog) & Git-Tag `v1.0.0`
-- [ ] Einbindung über gepinnten Git-Tag + Deploy-Key / Access-Token
-- [ ] Persistenter Cache (`PostgresParcelCache`) gegen das `ParcelCache`-Protokoll
-- [ ] Automatische Objekt-Anreicherung (Fläche, Flurstück, Bodenrichtwert, Bodenwert, Flurkarte) & 1-Klick-Deep-Link bei unbekannten Adressen
+- [x] `CHANGELOG.md` (Keep a Changelog) & Git-Tag `v1.0.0`
+- [x] Einbindung über gepinnten Git-Tag + Deploy-Key / Access-Token (dokumentiert in `README.md`)
+- [x] Persistenter Cache (`PostgresParcelCache` + `LayeredCache` + `DbApiDatabase`) gegen das `ParcelCache`-Protokoll
+- [x] Automatische Objekt-Anreicherung (`PropertyProfile`, `EnrichedProfiles`, `FallbackProfiles`, `PortalProfiles`, `MappedProfile`, `PortalProfile`) & 1-Klick-Deep-Link bei unbekannten Adressen
